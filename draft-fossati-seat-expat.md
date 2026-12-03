@@ -70,6 +70,7 @@ normative:
   RFC5705:
   I-D.ietf-rats-msg-wrap:
   I-D.ietf-tls-8773bis: 8773bis
+  I-D.reddy-seat-expat-transport:
 
 informative:
   I-D.ietf-lamps-csr-attestation:
@@ -376,6 +377,9 @@ Upon receipt, the application delivers the Authenticator to the TLS stack for pr
 If the `cmw_attestation` extension carries Evidence, the application acting as the Relying Party forwards it to a Verifier to obtain an Attestation Result. If the extension carries an Attestation Result, the application validates it directly. Based on the outcome of this processing, the application determines whether to continue using the TLS connection.
 
 While it is technically possible to create or validate Authenticator Requests and Authenticators at the application layer, Section 7 of {{RFC9261}} recommends that their creation and validation be handled within the TLS library.
+
+## Application-Layer Transport
+Application-layer transport for Exported Authenticators and attestation is specified in {{I-D.reddy-seat-expat-transport}}.
 
 # Security Considerations
 
