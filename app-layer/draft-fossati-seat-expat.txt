@@ -5,7 +5,7 @@
 SEAT Working Group                                          M. U. Sardar
 Internet-Draft                                                TU Dresden
 Intended status: Standards Track                              T. Fossati
-Expires: 6 May 2027                                               Linaro
+Expires: 6 June 2027                                              Linaro
                                                                 T. Reddy
                                                                    Nokia
                                                               Y. Sheffer
@@ -14,7 +14,7 @@ Expires: 6 May 2027                                               Linaro
                                                                 UniBw M.
                                                              I. Mihalcea
                                                              Arm Limited
-                                                         2 November 2026
+                                                         3 December 2026
 
 
             Remote Attestation with Exported Authenticators
@@ -65,7 +65,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 6 May 2027.
+   This Internet-Draft will expire on 6 June 2027.
 
 Copyright Notice
 
@@ -102,6 +102,7 @@ Table of Contents
      5.1.  Attestation Binder
      5.2.  Binding the Authenticator Identity Key (AIK) to the TEE
    6.  Operational Overview
+     6.1.  Application-Layer Transport
    7.  Security Considerations
      7.1.  Security Guarantees
      7.2.  Using the TLS Connection
@@ -634,6 +635,11 @@ Table of Contents
    [RFC9261] recommends that their creation and validation be handled
    within the TLS library.
 
+6.1.  Application-Layer Transport
+
+   Application-layer transport for Exported Authenticators and
+   attestation is specified in [I-D.reddy-seat-expat-transport].
+
 7.  Security Considerations
 
    This document inherits the security considerations of [RFC9261] and
@@ -696,13 +702,20 @@ Table of Contents
    successfully completed before exchanging data with the attested
    party.
 
-   Session resumption presents special challenges since it happens at
-   the TLS level, which is not aware of the application-level
-   Authenticator: a resumed session could be used before attestation
-   completes, and race conditions between resumption and post-handshake
-   attestation are possible.  To avoid this, this document prohibits
-   session resumption and 0-RTT data entirely for TLS connections in
-   scope of this specification:
+   The Evidence carries a binding value derived from the exporter of the
+   TLS connection on which it was generated (see Section 5).  A resumed
+   connection derives a new exporter secret and therefore a different
+   binding value.  If the TLS connection is resumed after the Evidence
+   is generated but before the Authenticator is delivered, the Evidence
+   carries the binding value of the previous connection, while the peer
+   computes the binding value on the resumed connection, and
+   verification fails.  Since the application is typically unaware that
+   the connection was resumed, it cannot distinguish this failure from
+   an invalid Authenticator.  Withholding application data until
+   attestation completes does not help: it addresses ordering, while the
+   problem is a stale binding value.  This document therefore prohibits
+   session resumption and 0-RTT data for TLS connections in scope of
+   this specification:
 
    *  A TLS server MUST NOT send a NewSessionTicket message on any
       connection for which it requires remote attestation using this
@@ -854,6 +867,14 @@ Table of Contents
               <https://datatracker.ietf.org/doc/html/draft-ietf-tls-
               rfc8446bis-14>.
 
+   [I-D.reddy-seat-expat-transport]
+              Reddy.K, T. and H. Tschofenig, "Application-Layer
+              Transport for Exported Authenticators and Attestation",
+              Work in Progress, Internet-Draft, draft-reddy-seat-expat-
+              transport-02, 25 August 2026,
+              <https://datatracker.ietf.org/doc/html/draft-reddy-seat-
+              expat-transport-02>.
+
    [IANA.tls-extensiontype-values]
               IANA, "Transport Layer Security (TLS) Extensions",
               <https://www.iana.org/assignments/tls-extensiontype-
@@ -910,11 +931,11 @@ Table of Contents
 
    [I-D.ietf-lamps-csr-attestation]
               Ounsworth, M., Tschofenig, H., Birkholz, H., Wiseman, M.,
-              and N. Smith, "Use of Remote Attestation with
-              Certification Signing Requests", Work in Progress,
-              Internet-Draft, draft-ietf-lamps-csr-attestation-32, 22
-              October 2026, <https://datatracker.ietf.org/doc/html/
-              draft-ietf-lamps-csr-attestation-32>.
+              and N. Smith, "Use of Remote Attestation with Certificate
+              Signing Requests", Work in Progress, Internet-Draft,
+              draft-ietf-lamps-csr-attestation-34, 25 November 2026,
+              <https://datatracker.ietf.org/doc/html/draft-ietf-lamps-
+              csr-attestation-34>.
 
    [I-D.ietf-oauth-selective-disclosure-jwt]
               Fett, D., Yasuda, K., and B. Campbell, "Selective
@@ -969,7 +990,11 @@ Acknowledgements
 
    We would like to thank Chris Patton for his proposal to explore RFC
    9261 for attested TLS.  We would also like to thank Eric Rescorla,
-   Paul Howard, Nathanael Ritz and Yogesh Deshpande for their input.
+   Imran Siddique, Paul Howard, Nathanael Ritz and Yogesh Deshpande for
+   their input.
+
+   Muhammad Usama Sardar is funded by German Research Foundation
+   ("Deutsche Forschungsgemeinschaft.")
 
 Appendix
 
@@ -1026,10 +1051,22 @@ Document History
 
    *  Prohibited session resumption and 0-RTT data.
 
+   -04
+
+   *  fixed the mismatch of exporter labels in Sec. 4 and 5.1 (see
+      issue#63 and PR#65)
+
+   -05
+
+   *  makes binding checks explicit rather than keep implicit in policy
+      (see issue#67 and PR#69)
+
 Authors' Addresses
 
    Muhammad Usama Sardar
-   TU Dresden
+   Technical University of Dresden
+   01187 Dresden
+   Germany
    Email: muhammad_usama.sardar@tu-dresden.de
 
 
